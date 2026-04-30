@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ZAID TIC TAC TOE</title>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #111;
+  color: white;
+}
+
+h1 {
+  margin-top: 20px;
+}
+
+#mode {
+  margin: 20px;
+}
+
+button {
+  padding: 10px 15px;
+  margin: 5px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, 100px);
+  gap: 5px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.cell {
+  width: 100px;
+  height: 100px;
+  background: #222;
+  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cell:hover {
+  background: #333;
+}
+
+#status {
+  margin-top: 20px;
+  font-size: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 Tic Tac Toe</h1>
+
+<div id="mode">
+  <button onclick="startGame('cpu')">1 Player (vs CPU)</button>
+  <button onclick="startGame('player')">2 Player</button>
+</div>
+
+<div id="board"></div>
+
+<div id="status"></div>
+
+<script>
+let board = ["","","","","","","","",""];
+let currentPlayer = "X";
+let gameMode = "";
+let gameActive = false;
+
+const winPatterns = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+function startGame(mode){
+  gameMode = mode;
+  board = ["","","","","","","","",""];
+  currentPlayer = "X";
+  gameActive = true;
+  document.getElementById("status").innerText = "Player X Turn";
+  createBoard();
+}
+
+function createBoard(){
+  const boardDiv = document.getElementById("board");
+  boardDiv.innerHTML = "";
+
+  board.forEach((cell, index) => {
+    const div = document.createElement("div");
+    div.classList.add("cell");
+    div.innerText = cell;
+    div.addEventListener("click", () => handleClick(index));
+    boardDiv.appendChild(div);
+  });
+}
+
+function handleClick(index){
+  if(board[index] !== "" || !gameActive) return;
+
+  board[index] = currentPlayer;
+  updateBoard();
+
+  if(checkWinner()){
+    document.getElementById("status").innerText = currentPlayer + " Wins! 🎉";
+    gameActive = false;
+    return;
+  }
+
+  if(!board.includes("")){
+    document.getElementById("status").innerText = "Draw 🤝";
+    gameActive = false;
+    return;
+  }
+
+  currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+  if(gameMode === "cpu" && currentPlayer === "O"){
+    setTimeout(cpuMove, 500);
+  } else {
+    document.getElementById("status").innerText = "Player " + currentPlayer + " Turn";
+  }
+}
+
+function updateBoard(){
+  document.querySelectorAll(".cell").forEach((cell, i)=>{
+    cell.innerText = board[i];
+  });
+}
+
+function checkWinner(){
+  return winPatterns.some(pattern => {
+    return pattern.every(i => board[i] === currentPlayer);
+  });
+}
+
+function cpuMove(){
+  let empty = board.map((v,i)=> v === "" ? i : null).filter(v=>v !== null);
+  let move = empty[Math.floor(Math.random() * empty.length)];
+
+  board[move] = "O";
+  updateBoard();
+
+  if(checkWinner()){
+    document.getElementById("status").innerText = "CPU Wins! 🤖";
+    gameActive = false;
+    return;
+  }
+
+  if(!board.includes("")){
+    document.getElementById("status").innerText = "Draw 🤝";
+    gameActive = false;
+    return;
+  }
+
+  currentPlayer = "X";
+  document.getElementById("status").innerText = "Player X Turn";
+}
+</script>
+
+</body>
+</html>
